@@ -1,7 +1,7 @@
 import hashlib
 import json
 import re
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, List, Optional, Tuple
 from api.db import DBConnection, IS_POSTGRES
 
 def get_pvc_resolution_path(clause_addr: str, table_addr: str, cell_addresses: Any) -> List[Dict[str, str]]:
@@ -127,7 +127,7 @@ async def query_cable_dimension_from_db(db, table_addr: str, size_val: float, co
     return None
 
 def parse_range_cell(text: str) -> List[Tuple[Optional[float], Optional[float], int]]:
-    text_clean = text.lower().replace("'", ".").replace(":", ".").replace("·", ".").replace("o", "0")
+    text_clean = text.lower().replace("'", ".").replace(":", ".").replace("·", ".")
     if "up to and including" in text_clean and "above" in text_clean:
         m1 = re.search(r"up to and including\s*([\d\.]+)", text_clean)
         m2 = re.search(r"above\s*([\d\.]+)", text_clean)

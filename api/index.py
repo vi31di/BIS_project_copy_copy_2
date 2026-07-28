@@ -37,6 +37,7 @@ class LookupRequest(BaseModel):
     cores_count: Optional[int] = None
     sheathing_status: Optional[str] = None
     conductor_grade: Optional[str] = None
+    wire_diameter: Optional[float] = None
 
 @app.on_event("startup")
 async def startup_event():
@@ -78,7 +79,8 @@ async def execute_lookup(req: LookupRequest):
                 "hv_variant": req.hv_variant,
                 "cores_count": req.cores_count,
                 "sheathing_status": req.sheathing_status,
-                "conductor_grade": req.conductor_grade
+                "conductor_grade": req.conductor_grade,
+                "wire_diameter": req.wire_diameter
             }
             result = await resolve_lookup(db, payload)
             return result

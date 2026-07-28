@@ -433,6 +433,110 @@ async def main():
         assert "-5°C" in res_ci_st3["value"]
         assert "IS5831-1984_T15" in json.dumps(res_ci_st3["resolution_path"])
 
+        print("\n================ VERIFYING 4 NEW STRICT SCOPE FIXES ================")
+        
+        # 1. Annealing Test with Explicit Conductor Wire Diameter Input
+        res_ann_1 = await resolve_lookup(db, {
+            "test_name": "Annealing test (for copper)",
+            "material": "Copper",
+            "wire_diameter": 0.15
+        })
+        print("Annealing Explicit 0.15mm:", res_ann_1["value"])
+        assert "10%" in res_ann_1["value"]
+        assert "IS8130-1984_T4_R3_C2" in json.dumps(res_ann_1["resolution_path"])
+
+        res_ann_2 = await resolve_lookup(db, {
+            "test_name": "Annealing test (for copper)",
+            "material": "Copper",
+            "wire_diameter": 0.30
+        })
+        print("Annealing Explicit 0.30mm:", res_ann_2["value"])
+        assert "15%" in res_ann_2["value"]
+        assert "IS8130-1984_T4_R4_C2" in json.dumps(res_ann_2["resolution_path"])
+
+        res_ann_3 = await resolve_lookup(db, {
+            "test_name": "Annealing test (for copper)",
+            "material": "Copper",
+            "wire_diameter": 1.0
+        })
+        print("Annealing Explicit 1.0mm:", res_ann_3["value"])
+        assert "18.0%" in res_ann_3["value"]
+        assert "IS8130-1984_T4_R5_C2" in json.dumps(res_ann_3["resolution_path"])
+
+        res_ann_4 = await resolve_lookup(db, {
+            "test_name": "Annealing test (for copper)",
+            "material": "Copper",
+            "wire_diameter": 2.0
+        })
+        print("Annealing Explicit 2.0mm:", res_ann_4["value"])
+        assert "22.5%" in res_ann_4["value"]
+        assert "IS8130-1984_T4_R6_C2" in json.dumps(res_ann_4["resolution_path"])
+
+        # 2. Persulphate Test (Tinned copper only, dynamic range-based lookup)
+        res_pers_1 = await resolve_lookup(db, {
+            "test_name": "Persulphate test",
+            "material": "Tinned Copper",
+            "wire_diameter": 0.30
+        })
+        print("Persulphate Tinned Copper 0.30mm:", res_pers_1["value"])
+        assert "Max: 5" in res_pers_1["value"]
+        assert "IS8130-1984_T3_R2_C1" in json.dumps(res_pers_1["resolution_path"])
+
+        res_pers_2 = await resolve_lookup(db, {
+            "test_name": "Persulphate test",
+            "material": "Tinned Copper",
+            "wire_diameter": 1.20
+        })
+        print("Persulphate Tinned Copper 1.20mm:", res_pers_2["value"])
+        assert "Max: 3" in res_pers_2["value"]
+        assert "IS8130-1984_T3_R2_C1" in json.dumps(res_pers_2["resolution_path"])
+
+        res_pers_na = await resolve_lookup(db, {
+            "test_name": "Persulphate test",
+            "material": "Plain Copper",
+            "wire_diameter": 0.30
+        })
+        print("Persulphate Plain Copper:", res_pers_na["value"])
+        assert "N/A" in res_pers_na["value"]
+
+        # 3. Cold Bend / Cold Impact Correct Category Lookups & OCR Fixes
+        res_cb_c = await resolve_lookup(db, {
+            "test_name": "Cold bend test",
+            "component": "Insulation",
+            "category": "Type C"
+        })
+        print("Cold bend Insulation Type C (T5_R9_C4):", res_cb_c["value"])
+        assert "-15°C" in res_cb_c["value"]
+        assert "No signs of cracks or scales" in res_cb_c["value"]
+        assert "IS5831-1984_T5_R9_C4" in json.dumps(res_cb_c["resolution_path"])
+
+        res_ci_d = await resolve_lookup(db, {
+            "test_name": "Cold impact test",
+            "component": "Insulation",
+            "category": "Type D"
+        })
+        print("Cold impact Insulation Type D (T12_R17_C3 OCR C):", res_ci_d["value"])
+        assert "-5°C" in res_ci_d["value"]
+        assert "No signs of cracks or scales" in res_ci_d["value"]
+        assert "IS5831-1984_T12_R17_C3" in json.dumps(res_ci_d["resolution_path"])
+
+        res_ci_st1 = await resolve_lookup(db, {
+            "test_name": "Cold impact test",
+            "component": "Sheath",
+            "category": "ST1"
+        })
+        print("Cold impact Sheath ST1 (T8_R9_C2 OCR 5):", res_ci_st1["value"])
+        assert "-5°C" in res_ci_st1["value"]
+        assert "No signs of cracks or scales" in res_ci_st1["value"]
+        assert "IS5831-1984_T8_R9_C2" in json.dumps(res_ci_st1["resolution_path"])
+
+        # 4. Flex Test Removal Verification
+        from api.resolve.resolver import get_dropdown_options
+        opts = await get_dropdown_options(db)
+        print("Dropdown options test types count:", len(opts["test_types"]))
+        assert "Flex test" not in opts["test_types"]
+        print("Flex test successfully verified to be removed from dropdown options.")
+
         print("\nALL FIXES & SIMPLIFICATIONS SUCCESSFULLY VERIFIED!")
 
 if __name__ == "__main__":
